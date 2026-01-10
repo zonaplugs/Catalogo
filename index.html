@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catálogo - Zona Plugs Costa Rica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fdfcfa;
+  --text:#1e1e1e;
+  --muted:#6b6b6b;
+  --btn-bg:var(--accent);
+  --btn-fore:#f4ede8;
+  --card-bg:#ffffff;
+  --pill-bg:#eee;
+  --pill-active-bg:var(--accent);
+  --pill-active-color:#f4ede8;
+  --dark-bg:#1e1e1e;
+  --light-text:#f4ede8;
+}
+
+body{
+  font-family: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+  background:var(--bg);
+  color:var(--text);
+  margin:0;
+  padding-top:23px;
+}
+
+header{
+  position:fixed;
+  top:0; left:0; right:0;
+  background:var(--accent);
+  color:var(--light-text);
+  backdrop-filter:blur(8px);
+  box-shadow:0 2px 10px rgba(0,0,0,0.08);
+  z-index:100;
+  border-bottom:1px solid rgba(255,255,255,0.1);
+}
+nav{
+  max-width:1000px;
+  margin:auto;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:14px 20px;
+}
+.logo{text-align:center;}
+.logo .nombre{
+  font-family:"Unbounded", system-ui, sans-serif;
+  font-size:1.5rem;
+  line-height:1.1;
+  color:var(--text);
+}
+.logo .subtitulo{
+  font-family:"Helvetica","Arial",sans-serif;
+  font-size:0.95rem;
+  letter-spacing:1px;
+  margin-top:2px;
+  color:var(--text);
+}
+.menu{margin-top:8px;}
+.menu a{
+  margin:0 10px;
+  text-decoration:none;
+  color:var(--light-text);
+  font-size:0.95rem;
+  transition:opacity .2s;
+}
+.menu a:hover{opacity:0.7;}
+
+#catalogo{
+  background:var(--bg);
+  color:var(--text);
+  border-top:1px solid rgba(30,30,30,0.15);
+}
+
+.container{
+  max-width:1000px;
+  margin:auto;
+  padding:28px;
+}
+.filters{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  justify-content:center;
+  margin:8px 0;
+}
+.pill{
+  padding:8px 14px;
+  border-radius:50px;
+  background:var(--pill-bg);
+  cursor:pointer;
+  transition:all .2s;
+  border:none;
+  font-size:0.95rem;
+  box-shadow:0 2px 6px rgba(0,0,0,0.06);
+}
+.pill.active{
+  background:var(--pill-active-bg);
+  color:var(--pill-active-color);
+  box-shadow:0 3px 8px rgba(0,0,0,0.12);
+}
+
+/* Dropdowns */
+.dropdown{position:relative;display:inline-block;}
+.dropdown-content{
+  display:none;
+  position:absolute;
+  background:#fff;
+  min-width:160px;
+  border-radius:12px;
+  box-shadow:0 4px 16px rgba(0,0,0,0.12);
+  z-index:50;
+  max-height:220px;
+  overflow-y:auto;
+  margin-top:6px;
+  padding:6px 0;
+}
+.dropdown-content li{
+  list-style:none;
+  padding:6px 14px;
+  cursor:pointer;
+  transition:background .2s;
+}
+.dropdown-content li:hover{background:#f0f0f0;}
+.dropdown-content li.selected{
+  font-weight:bold;
+  color:var(--text);
+}
+
+/* Cards */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  gap:18px;
+  margin-top:12px;
+}
+.card{
+  background:var(--card-bg);
+  border-radius:12px;
+  padding:14px;
+  box-shadow:0 6px 18px rgba(0,0,0,0.08);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  transition:transform .2s, box-shadow .2s;
+}
+.card:hover{
+  transform:translateY(-4px);
+  box-shadow:0 10px 28px rgba(0,0,0,0.12);
+}
+.card img{
+  width:100%;
+  height:180px;
+  object-fit:cover;
+  border-radius:10px;
+  margin-bottom:10px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.08);
+}
+.card h3{
+  margin:6px 0 4px;
+  font-size:1rem;
+}
+
+/* Buttons */
+.btn{
+  display:inline-block;
+  padding:8px 14px;
+  border-radius:8px;
+  background:var(--btn-bg);
+  color:var(--btn-fore);
+  text-decoration:none;
+  border:none;
+  cursor:pointer;
+  margin-top:10px;
+  transition:all .2s;
+  box-shadow:0 3px 8px rgba(0,0,0,0.15);
+}
+.btn:hover{
+  box-shadow:0 6px 16px rgba(0,0,0,0.2);
+  transform:translateY(-2px);
+}
+
+.muted{color:var(--muted);font-size:0.95rem;}
+
+/* Modal */
+#backdrop{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(10,10,10,0.45);
+  align-items:center;
+  justify-content:center;
+  z-index:80;
+}
+#backdrop>div{
+  background:var(--card-bg);
+  padding:20px;
+  width:min(560px,92%);
+  border-radius:12px;
+  box-shadow:0 20px 40px rgba(0,0,0,0.25);
+}
+#closeModal{
+  float:right;
+  background:transparent;
+  border:none;
+  font-size:18px;
+  cursor:pointer;
+  color:var(--text);
+}
+
+@media (max-width:520px){
+  .card img{height:140px;}
+  .menu a{margin:0 6px;}
+}
+
+/* === Zona Plugs accent & buttons === */
+.btn,
+.card button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+
+  background:var(--accent);
+  color:#fff;
+
+  padding:12px 18px;
+  border-radius:12px;
+  border:none;
+
+  font-weight:600;
+  text-decoration:none;
+  cursor:pointer;
+}
+
+.btn:hover,
+.card button:hover{
+  filter:brightness(1.05);
+}
+
+/* Header accent */
+header{
+  border-bottom:3px solid var(--accent);
+}
+
+header nav a:hover,
+header nav a.active{
+  color:var(--text);
+}
+
+
+/* === FORCE Zona Plugs accent (#ca6ce6) + fix WhatsApp button rendering === */
+:root{ --accent:#ca6ce6; }
+
+/* Header accents */
+header{ border-bottom:3px solid var(--accent) !important; }
+header nav a:hover,
+header nav a.active{ color:var(--text) !important; }
+
+/* Buttons */
+.card button,
+#whatsappBtn.btn,
+a.btn{
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  text-align:center !important;
+
+  background:var(--accent) !important;
+  color:#fff !important;
+
+  border:none !important;
+  padding:12px 18px !important;
+  border-radius:12px !important;
+
+  font-weight:600 !important;
+  text-decoration:none !important;
+  cursor:pointer !important;
+}
+
+.card button:hover,
+#whatsappBtn.btn:hover,
+a.btn:hover{
+  filter:brightness(1.05);
+}
+
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <div class="logo">
+      <div class="nombre">Zona Plugs</div>
+      <div class="subtitulo">Costa Rica</div>
+    </div>
+    <div class="menu">
+      <a href="#inicio">Inicio</a>
+      <a href="#catalogo">Catálogo</a>
+      <a href="https://wa.me/50660427742" target="_blank">Contacto</a>
+    </div>
+  </nav>
+</header>
+
+<section id="inicio" class="container"></section>
+
+<section id="catalogo" class="container">
+  <div class="filters" id="filters"></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<div id="backdrop">
+  <div>
+    <button id="closeModal">&times;</button>
+    <h2 id="m-name"></h2>
+    <div class="muted" id="m-desc"></div>
+
+    <div><strong>Material:</strong> <span id="m-material"></span></div>
+<div><strong>Flare:</strong> <span id="m-flare"></span></div>
+<div><strong>Color:</strong> <span id="m-color"></span></div>
+<div><strong>Tamaño:</strong> <span id="m-tamano"></span></div>
+<div><strong>Stock:</strong> <span id="m-stock"></span></div>
+<div><strong>Precio:</strong> <span id="m-precio"></span></div>
+
+<a id="whatsappBtn" class="btn" href="#" target="_blank">Contactar por WhatsApp</a>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script>
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQHC9IqWYUv4_7JjNXdsB2cFxllfcCdU-eNv7006nBwnpp6tferos4C2SwRZlEqA6SGidGaMrR8Jlhg/pub?output=csv";
+const WHATSAPP_NUM = "50660427742";
+const PLACEHOLDER = "https://via.placeholder.com/400x300?text=sin+imagen";
+
+let items=[], activeMaterial="", activeFlare="", activeColor="", activeTamano="", activeStock="";
+let openDropdown = null;
+
+document.addEventListener("click",()=>closeAllDropdowns());
+
+function closeAllDropdowns(){
+  document.querySelectorAll(".dropdown-content").forEach(d=>d.style.display="none");
+  openDropdown=null;
+}
+
+function parseCSV(text){
+  // Robust CSV parsing (handles commas and line breaks inside quoted fields)
+  const parsed = Papa.parse(text, {
+    header: true,
+    skipEmptyLines: true
+  });
+
+  // Normalize keys/values (trim + preserve empty strings)
+  return (parsed.data || []).map(row => {
+    const obj = {};
+    Object.keys(row || {}).forEach(k => {
+      const key = (k || "").trim();
+      let v = row[k];
+      if (v === null || v === undefined) v = "";
+      v = String(v).trim();
+      obj[key] = v;
+    });
+    return obj;
+  });
+}
+
+function extractDriveId(url){
+  if(!url) return null;
+  url=url.trim();
+  let m=url.match(/\/file\/d\/([a-zA-Z0-9_-]{10,})/); if(m) return m[1];
+  m=url.match(/[?&]id=([a-zA-Z0-9_-]{10,})/); if(m) return m[1];
+  m=url.match(/\/d\/([a-zA-Z0-9_-]{10,})/); if(m) return m[1];
+  m=url.match(/^([a-zA-Z0-9_-]{10,})$/); if(m) return m[1];
+  return null;
+}
+
+function driveUrlsFromAny(url){
+  const id=extractDriveId(url);
+  if(!id) return [url||PLACEHOLDER];
+  return [
+    `https://drive.google.com/uc?export=view&id=${id}`,
+    `https://drive.google.com/uc?export=download&id=${id}`,
+    `https://drive.google.com/thumbnail?id=${id}&sz=w1200`
+  ];
+}
+
+function createSmartImg(originalUrl, alt){
+  const img=document.createElement("img");
+  img.alt=alt||"";
+  img.dataset.original=originalUrl||"";
+  img.style.opacity="0";
+  const urls=driveUrlsFromAny(originalUrl);
+  let idx=0;
+
+  function tryNext(){
+    if(idx>=urls.length){
+      img.src=PLACEHOLDER;
+      img.dataset.status="failed";
+      img.style.opacity="1";
+      return;
+    }
+    const src=urls[idx++];
+    const tester=new Image();
+      tester.onload=()=>{ img.src=src; img.dataset.status="loaded"; img.style.opacity="1"; };
+      tester.onerror=()=>setTimeout(tryNext,120);
+      tester.src=src + (src.includes('?') ? '&cb=' : '?cb=') + Date.now();
+  }
+  tryNext();
+  return img;
+}
+
+function unique(values, key, splitChar="/"){
+  const set=new Set();
+  values.forEach(v=>{
+    if(v[key]){
+      v[key].split(splitChar).forEach(val=>{
+        const clean=val.trim();
+        if(clean) set.add(clean);
+      });
+    }
+  });
+  return Array.from(set).sort();
+}
+
+
+function renderFilters(){
+  const container=document.getElementById("filters");
+  container.innerHTML="";
+
+  createDropdown(container,"Tamaño",["Todos",...unique(items,"Tamaño")], v=>{
+    activeTamano=v==="Todos"?"":v;
+    renderGrid();
+  });
+
+  createDropdown(container,"Material",["Todos",...unique(items,"Material")], v=>{
+    activeMaterial=v==="Todos"?"":v;
+    renderGrid();
+  });
+
+  createDropdown(container,"Flare",["Todos",...unique(items,"Flare")], v=>{
+    activeFlare=v==="Todos"?"":v;
+    renderGrid();
+  });
+
+  createDropdown(container,"Color",["Todos",...unique(items,"Color")], v=>{
+    activeColor=v==="Todos"?"":v;
+    renderGrid();
+  });
+}
+
+function createDropdown(container,label,options,onSelect){
+  const dd=document.createElement("div");
+  dd.className="dropdown";
+
+  const btn=document.createElement("button");
+  btn.className="pill";
+  btn.textContent=label;
+  dd.appendChild(btn);
+
+  const list=document.createElement("ul");
+  list.className="dropdown-content";
+
+  options.forEach(opt=>{
+    const li=document.createElement("li");
+    li.textContent=opt;
+
+    li.onclick=(e)=>{
+      e.stopPropagation();
+      onSelect(opt);
+      updateDropdownSelection();
+      closeAllDropdowns();
+    };
+
+    list.appendChild(li);
+  });
+
+  dd.appendChild(list);
+
+  btn.onclick=(e)=>{
+    e.stopPropagation();
+    if(openDropdown===list){
+      closeAllDropdowns();
+      return;
+    }
+    closeAllDropdowns();
+    list.style.display="block";
+    openDropdown=list;
+  };
+
+  container.appendChild(dd);
+
+  function updateDropdownSelection(){
+    const lis=list.querySelectorAll("li");
+    lis.forEach(li=>{
+      if(label==="Material") li.classList.toggle("selected", li.textContent===activeMaterial);
+      else if(label==="Flare") li.classList.toggle("selected", li.textContent===activeFlare);
+      else if(label==="Color") li.classList.toggle("selected", li.textContent===activeColor);
+      else if(label==="Tamaño") li.classList.toggle("selected", li.textContent===activeTamano);
+      else if(label==="Stock") li.classList.toggle("selected", li.textContent===activeStock);
+    });
+    btn.classList.toggle("active",
+      (label==="Material" && activeMaterial)||
+      (label==="Flare" && activeFlare)||
+      (label==="Color" && activeColor)||
+      (label==="Tamaño" && activeTamano)||
+      (label==="Stock" && activeStock)
+    );
+  }
+}
+
+async function loadData(){
+  try{
+    const res = await fetch(SHEET_CSV_URL + "&_=" + Date.now());
+    const txt=await res.text();
+    items = parseCSV(txt).filter(it => String(it.Stock).trim().toUpperCase() !== "NO");
+    renderFilters();
+    renderGrid();
+  }catch(e){
+    console.error("Error cargando CSV:",e);
+    document.getElementById("grid").innerHTML="<p style='color:#b00'>No pude cargar la hoja. Revisa el enlace CSV.</p>";
+  }
+}
+
+function renderGrid(){
+  const grid=document.getElementById("grid");
+
+  const filtered=items.filter(it=>{
+  const stockValue = Object.keys(it).find(k => k.trim().toUpperCase() === "STOCK");
+  const okStockVisible = !stockValue || String(it[stockValue]).trim().toUpperCase() !== "NO";
+  const okMaterial=activeMaterial ? (it.Material===activeMaterial) : true;
+  const okFlare=activeFlare ? (it.Flare===activeFlare) : true;
+  const okColor=activeColor ? (it.Color===activeColor) : true;
+  const okTamano=activeTamano ? (it["Tamaño"]===activeTamano) : true;
+  const okStock=activeStock ? (it.Stock===activeStock) : true;
+  return okMaterial && okFlare && okColor && okTamano && okStock;
+});
+
+  if(filtered.length===0){
+    grid.innerHTML="<p style='text-align:center; color:var(--muted)'>No hay productos que coincidan con esos filtros.</p>";
+    return;
+  }
+
+  grid.innerHTML="";
+
+  filtered.forEach(it=>{
+    const card=document.createElement("div");
+    card.className="card";
+
+    const img=createSmartImg(it.Imagen,it.Nombre);
+    card.appendChild(img);
+
+    const h3=document.createElement("h3");
+    h3.textContent=it.Nombre||"—";
+    card.appendChild(h3);
+
+    // *** TEXTO REMOVIDO (Piercing · Asegurado) ***
+
+    const btn=document.createElement("button");
+    btn.className="btn";
+    btn.textContent="Más información";
+    btn.onclick=()=>openModal(it);
+    card.appendChild(btn);
+
+    grid.appendChild(card);
+  });
+}
+
+document.getElementById("closeModal").onclick=()=>document.getElementById("backdrop").style.display="none";
+
+function openModal(it){
+  document.getElementById("m-name").textContent=it.Nombre || "—";
+  document.getElementById("m-desc").textContent=it.Descripcion||"";
+
+  document.getElementById("m-material").textContent=it.Material||"—";
+  document.getElementById("m-flare").textContent=it.Flare||"—";
+  document.getElementById("m-color").textContent=it.Color||"—";
+  document.getElementById("m-tamano").textContent=it["Tamaño"]||"—";
+  document.getElementById("m-stock").textContent=it.Stock||"—";
+
+  // Precio: intenta "Precio" primero; si no existe, cae a columnas antiguas por compatibilidad.
+  const precioRaw = it.Precio || it["Precio"] || it["Precio (₡)"] || it["Precio ₡"] || it["Precio sin perforación"] || it["Precio con perforación"];
+  const precio = (precioRaw && String(precioRaw).trim()!=="") ? ("₡"+Number(String(precioRaw).replace(/[^0-9.]/g,"")).toLocaleString()) : "—";
+  document.getElementById("m-precio").textContent=precio;
+
+  const msg=encodeURIComponent(
+    `Hola, quiero más info sobre "${it.Nombre || "un producto"}". Material: ${it.Material||"-"}, Tamaño: ${it["Tamaño"]||"-"}, Stock: ${it.Stock||"-"}, Precio: ${precioRaw||"-"}.`
+  );
+
+  document.getElementById("whatsappBtn").href=`https://wa.me/${WHATSAPP_NUM}?text=${msg}`;
+  document.getElementById("backdrop").style.display="flex";
+}
+
+loadData();
+</script>
+</body>
+</html>
